@@ -180,8 +180,9 @@ jobs:
 
       # Forgejo signs artifact upload URLs with ROOT_URL (http://pi5:3000).
       # Docker job containers do not inherit the host's Pi-hole mapping for
-      # that hostname; map it to the Docker gateway so upload-artifact can
-      # reach the signed blob URL. Linux runners where DNS resolves it no-op.
+      # that hostname; map it to the runner's Forgejo server address so
+      # upload-artifact can reach the signed blob URL. Linux runners where DNS
+      # resolves it no-op.
       - name: Make Forgejo host resolvable for artifact upload
         if: runner.os == 'Linux'
         shell: bash

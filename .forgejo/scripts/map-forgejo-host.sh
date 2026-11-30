@@ -5,8 +5,8 @@
 # http://pi5:3000/), while the runner reaches Forgejo through its configured
 # IP. Docker containers do not inherit the host's Pi-hole/hosts entry for that
 # public hostname, so upload-artifact fails at blob upload with ENOTFOUND.
-# Map the public host to the container's default gateway (the Docker host),
-# but only when DNS does not already resolve it.
+# Map the public host to the runner's Forgejo server address, but only when
+# DNS does not already resolve it.
 set -euo pipefail
 
 server_url="${GITHUB_SERVER_URL:-}"
