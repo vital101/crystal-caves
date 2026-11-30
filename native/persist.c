@@ -1,6 +1,7 @@
 /* Native port of wasm/persist.js: file-backed config / high scores / save
  * slots in the SDL pref directory, same formats as the browser localStorage
  * keys.  Includes a minimal JSON reader/writer for the two fixed schemas. */
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -292,9 +293,9 @@ static unsigned char *b64decode(const char *s, long *out_len) {
 
 /* ------------------------------------------------------------- config */
 
-static int is_int(jval *v, long lo, long hi) {
-    return v && v->t == J_NUM && v->num == (double)(long)v->num &&
-           v->num >= lo && v->num <= hi;
+static int is_int(jval *v, int64_t lo, int64_t hi) {
+    return v && v->t == J_NUM && v->num == (double)(int64_t)v->num &&
+           v->num >= (double)lo && v->num <= (double)hi;
 }
 
 static int bool01(jval *v, int dflt) {

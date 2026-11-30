@@ -33,14 +33,14 @@ struct cc_synth {
 /* CCSynth.renderInt16: identical integer phase accumulator. */
 static int16_t *render_trace(const unsigned short *trace, int ticks,
                              int sample_rate, int *out_len) {
-    long total = (long)((long)ticks * sample_rate * TICK_DIVISOR / PIT_HZ);
+    int64_t total = (int64_t)ticks * sample_rate * TICK_DIVISOR / PIT_HZ;
     if (total < 0) total = 0;
     int16_t *out = malloc((size_t)(total > 0 ? total : 1) * sizeof(int16_t));
     if (!out) { *out_len = 0; return 0; }
     uint32_t phase = 0;
     for (int k = 0; k < ticks; k++) {
-        long start = (long)k * sample_rate * TICK_DIVISOR / PIT_HZ;
-        long end   = (long)(k + 1) * sample_rate * TICK_DIVISOR / PIT_HZ;
+        int64_t start = (int64_t)k * sample_rate * TICK_DIVISOR / PIT_HZ;
+        int64_t end   = (int64_t)(k + 1) * sample_rate * TICK_DIVISOR / PIT_HZ;
         if (end > total) end = total;
         int divisor = trace[k * 2] | 0;
         int speaker = trace[k * 2 + 1] ? 1 : 0;
@@ -49,7 +49,7 @@ static int16_t *render_trace(const unsigned short *trace, int ticks,
         uint32_t inc = divisor
             ? (uint32_t)((uint64_t)PIT_HZ * 4294967296ULL / ((uint64_t)divisor * (unsigned)sample_rate))
             : 0;
-        for (long i = start; i < end; i++) {
+        for (int64_t i = start; i < end; i++) {
             if (divisor) phase += inc;
             if (speaker) out[i] = phase < 0x80000000u ? AMPLITUDE : -AMPLITUDE;
         }
