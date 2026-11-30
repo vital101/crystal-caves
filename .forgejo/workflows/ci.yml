@@ -178,6 +178,15 @@ jobs:
           ./native/build/persist_test_ep2 "$dir"
           ./native/build/persist_test_ep3 "$dir"
 
+      # Forgejo signs artifact upload URLs with ROOT_URL (http://pi5:3000).
+      # Docker job containers do not inherit the host's Pi-hole mapping for
+      # that hostname; map it to the Docker gateway so upload-artifact can
+      # reach the signed blob URL. Linux runners where DNS resolves it no-op.
+      - name: Make Forgejo host resolvable for artifact upload
+        if: runner.os == 'Linux'
+        shell: bash
+        run: bash .forgejo/scripts/map-forgejo-host.sh
+
       # Forgejo's fork of upload-artifact: the upstream v4 action refuses to
       # run against any server that is not github.com (GHESNotSupportedError).
       - uses: https://data.forgejo.org/forgejo/upload-artifact@v4
@@ -245,6 +254,11 @@ jobs:
           make -C wasm bundle-web LLVM="$LLVM"
           test -s wasm/dist/crystal-caves-web.tar.gz
           echo "web bundle: $(tar -tzf wasm/dist/crystal-caves-web.tar.gz | wc -l) files"
+
+      - name: Make Forgejo host resolvable for artifact upload
+        if: runner.os == 'Linux'
+        shell: bash
+        run: bash .forgejo/scripts/map-forgejo-host.sh
 
       - uses: https://data.forgejo.org/forgejo/upload-artifact@v4
         with:
