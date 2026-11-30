@@ -52,3 +52,8 @@ app="${app%%/*}"
 app_host="${app%%:*}"
 test -n "$app_host" || { echo "could not parse Forgejo appUrl host" >&2; exit 1; }
 resolve_or_map "$app_host"
+
+# Fail here, with a useful message, if the mapped host still cannot reach
+# Forgejo; the upload action would otherwise fail later with a bare ENOTFOUND.
+curl -fsS --max-time 10 -o /dev/null "$app_url"
+echo "Forgejo appUrl reachable: $app_url"
