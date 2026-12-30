@@ -295,6 +295,21 @@ The app is then available at the default vhost (`http://crystal-caves.your-host/
 Add `dokku letsencrypt:enable crystal-caves` on the host for HTTPS.  There are
 no environment variables, volumes, migrations or background processes.
 
+### Analytics
+
+`select.html` and `game.html` each load one `defer` beacon from the
+self-hosted Umami instance (`umami-analytics.re-cycledair.com`, website id
+`4c7e4f6e-…`).  Umami is cookieless, so no consent banner or CSP change is
+involved; the tag is the only analytics code in the tree.  Besides the
+automatic pageview, `wasm/game.js` reports one custom event, `play-start`
+(`{ episode: 1|2|3 }`), on the first in-level frame — that is the drop-off
+point between opening an episode and actually playing it.  It is suppressed
+under `?test=1`, so the browser smoke tests never report.
+
+Set the website's **Domain** field to `crystal-caves.re-cycledair.com` in the
+Umami dashboard: with a domain configured, beacons from `127.0.0.1` (local
+runs and CI) are rejected instead of polluting the stats.
+
 Build and run the image locally the same way CI would:
 
 ```sh

@@ -16,6 +16,17 @@
   const ASSET = EPISODE === 1 ? 'assets/' : `assets_ep${EPISODE}/`;
   const WASM_FILE = EPISODE === 1 ? 'render.wasm' : `render_ep${EPISODE}.wasm`;
   const TEST_MODE = PARAMS.has('test');
+
+  /* ---- analytics ------------------------------------------------------
+   * Umami (self-hosted) is loaded with `defer`, so `window.umami` does not
+   * exist yet when this end-of-body script runs; the guard turns the call
+   * into a no-op until it does.  `?test=1` is the browser smoke hook and
+   * never reports. */
+  function track(name, data) {
+    if (TEST_MODE) return;
+    if (window.umami) window.umami.track(name, data);
+  }
+
   CCPersist.setNamespace(`cc${EPISODE}`);
   if (EPISODE === 2) {
     document.title = 'Crystal Caves Ep.2 — Slugging It Out';
@@ -218,6 +229,9 @@
 
     // ---- main loop ------------------------------------------------------
     let last = 0, accum = 0, soundAccum = 0;
+    /* Fires once, on the first in-level frame (shell state 4): the funnel
+     * point between "opened the page" and "actually playing". */
+    let playStarted = false;
     function frame(now) {
       if (!last) last = now;
       let dt = now - last; last = now;
@@ -239,6 +253,10 @@
       }
 
       if (e.cc_shell_state() === 4) {
+        if (!playStarted) {
+          playStarted = true;
+          track('play-start', { episode: EPISODE });
+        }
         e.cc_shell_step();
         accum += dt;
         let steps = 0;
